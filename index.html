@@ -310,6 +310,15 @@ function playItem(withChord) {
 // ---------- app ----------
 const $ = id => document.getElementById(id);
 let keyIdx = 0;          // 0..11 into KEY_LABELS
+// 調性政策(Ray 11-29 17:18-17:19):有公認原調的歌固定原調(pc 數字=keyIdx);其餘只用 C Db D Eb E
+const ORIG_KEY = { 'zarathustra': 0, 'new-bach-prelude': 0, 'ode-to-joy': 2, 'blue-danube': 2, 'new-canon-in-d': 2, 'mountain-king': 2, 'silent-night': 2, 'joy-to-the-world': 2, 'swanee-river': 2, 'brahms-lullaby': 3, 'new-beethoven-5th': 3, 'new-moonlight': 4, 'minuet-in-g': 7, 'eine-kleine': 7, 'jingle-bells': 7, 'hark-the-herald': 7, 'o-sole-mio': 7, 'new-gran-vals': 9, 'bridal-chorus': 10, 'new-mozart-40': 10 };
+const ALLOWED_KEYS = [0, 1, 2, 3, 4];
+function keyForItem(i, prev) {
+  const id = SONG_IDS[i];
+  if (ORIG_KEY[id] !== undefined) return ORIG_KEY[id];
+  const pool = ALLOWED_KEYS.filter(k => k !== prev);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 let voice = 'female';  // 'female' | 'male'
 let itemIdx = 0;
 let itemKey = [];      // note names for current item
@@ -411,9 +420,10 @@ function renderMel() {
   renderSlots(m.length);
   renderDots();
   $('qtitle').textContent = level === 5 ? `第 ${itemIdx + 1} 題:${SONG_TITLES[itemIdx]}` : `第 ${itemIdx + 1} 題`;
-  $('qhint').textContent = level >= 4
+  const fixedKey = ORIG_KEY[SONG_IDS[itemIdx]];
+  $('qhint').textContent = (fixedKey !== undefined ? `原調 ${KEY_LABELS[fixedKey]} 調(此曲固定原調)。` : '') + (level >= 4
     ? '按播放,聽前導和弦 I - V7 - I 和旋律;聽完依序點出你聽到的唱名,高低八度會用上、下加點標示作參考,同唱名不同八度都算對。可以不限次重聽。點已填的格子可以修改那一格。'
-    : '按播放,聽前導和弦 I - V7 - I 和旋律;聽完從七個唱名依序點出你聽到的音。可以不限次重聽。點已填的格子可以修改那一格。';
+    : '按播放,聽前導和弦 I - V7 - I 和旋律;聽完從七個唱名依序點出你聽到的音。可以不限次重聽。點已填的格子可以修改那一格。');
 }
 let editIdx = -1, locked = false, retryMode = false;
 function renderSlots(n) {
@@ -662,8 +672,7 @@ $('next').onclick = () => {
   if (itemIdx < ITEMS.length - 1) {
     itemIdx++;
     if (pendingPick) applyPick(itemIdx);
-    { const others = [...Array(12).keys()].filter(i => i !== keyIdx);
-      keyIdx = others[Math.floor(Math.random() * others.length)]; }
+    keyIdx = keyForItem(itemIdx, keyIdx);
     renderMel();
   }
 };
@@ -720,6 +729,7 @@ function resetItems(resetKey) {
     if (pendingPick) applyPick(0);
   }
   if (resetKey) { keyIdx = 0; markKeys(); }
+  if (level === 5) keyIdx = keyForItem(0, -1);
   $('sumcard').hidden = true;
   $('suggest').hidden = true;
   updateScore();
