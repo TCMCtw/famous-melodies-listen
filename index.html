@@ -93,6 +93,9 @@
       <button type="button" class="btn ch sel" id="vof">女聲</button>
       <button type="button" class="btn ch" id="vom">男聲</button>
     </div>
+    <div class="cap grp">指定一首曲子</div>
+    <div class="controls"><select id="songpick" aria-label="指定一首曲子" style="font-family:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:#2b3f4a;color:var(--paper)"></select></div>
+    <div class="cap" id="pickhint">選一首,下一題就出那首;答完回到隨機。</div>
     <div class="cap grp" hidden>級別</div>
     <div class="controls" hidden>
       <button type="button" class="btn ch sel" id="lv1">一、do re mi</button>
@@ -244,6 +247,8 @@ const SONG_FRAGS = [
 let SONG_TITLES = [];   // 本輪 8 段的曲名(與 ITEMS 平行)
 let SONG_DURS = [];     // 本輪 8 段的節奏(拍長,與 ITEMS 平行)
 let SONG_BPMS = [];     // 本輪 8 段各自的 BPM(11-28 照 Ray 原檔速度記號;無記號 90)
+let SONG_IDS = [];
+let pendingPick = '';   // 選單指定的曲子 id;空字串=隨機
 let SONG_GAPS = [];     // 本輪 8 段各自的中途休止(第 i 音後額外休止拍數;11-28 Ray 原檔休止符)
 let level = 1;
 let ITEMS = LEVELS[1];
@@ -606,6 +611,7 @@ $('play').onclick = () => {
 $('next').onclick = () => {
   if (itemIdx < ITEMS.length - 1) {
     itemIdx++;
+    if (pendingPick) applyPick(itemIdx);
     { const others = [...Array(12).keys()].filter(i => i !== keyIdx);
       keyIdx = others[Math.floor(Math.random() * others.length)]; }
     renderMel();
@@ -631,6 +637,24 @@ function pickL5Round() {
   l5SaveHeard(round.map(f => f.id));
   return round;
 }
+
+// 選單指定:把指定曲子放進本輪第 idx 題(本輪若已有該曲則與該位置互換,不會重複);指定優先,不受已聽清單限制
+function applyPick(idx) {
+  const f = SONG_FRAGS.find(x => x.id === pendingPick);
+  pendingPick = ''; $('songpick').value = '';
+  if (!f) return;
+  const j = SONG_IDS.indexOf(f.id);
+  const put = (i, g) => { ITEMS[i] = g.m; SONG_TITLES[i] = g.t; SONG_DURS[i] = g.d; SONG_BPMS[i] = g.b || 90; SONG_GAPS[i] = g.g || {}; SONG_IDS[i] = g.id; };
+  if (j === idx) return;
+  if (j >= 0) { const other = SONG_FRAGS.find(x => x.id === SONG_IDS[idx]); put(j, other); }
+  put(idx, f);
+  const h = l5Heard(); if (!h.includes(f.id)) l5SaveHeard(h.concat(f.id));
+}
+(function () {
+  const sp = $('songpick');
+  sp.innerHTML = '<option value="">隨機(預設)</option>' + SONG_FRAGS.map((f, i) => `<option value="${f.id}">${String(i + 1).padStart(2, '0')} ${f.t}</option>`).join('');
+  sp.onchange = () => { pendingPick = sp.value; };
+})();
 function resetItems(resetKey) {
   itemIdx = 0;
   results = [];
@@ -642,6 +666,8 @@ function resetItems(resetKey) {
     SONG_DURS = round.map(f => f.d);
     SONG_BPMS = round.map(f => f.b || 90);
     SONG_GAPS = round.map(f => f.g || {});
+    SONG_IDS = round.map(f => f.id);
+    if (pendingPick) applyPick(0);
   }
   if (resetKey) { keyIdx = 0; markKeys(); }
   $('sumcard').hidden = true;
