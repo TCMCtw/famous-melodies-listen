@@ -241,7 +241,7 @@ const SONG_FRAGS = [
   { id: 'new-canon-in-d', t: 'Canon in D 卡農(帕海貝爾)', m: [16, 14, 12, 11, 9, 7, 9, 11], d: [2, 2, 2, 2, 2, 2, 2, 2], b: 60 }, // D:Ray新曲 // 他的7號;原誤判為 My Heart Will Go On,實為卡農
   { id: 'new-gran-vals', t: 'Gran Vals(經典手機鈴聲,塔雷加)', m: [19, 17, 9, 11, 16, 14, 5, 7, 14, 12, 4, 7], d: [0.5, 0.5, 1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 1], b: 108 }, // D:Ray新曲 // 他的35號
   { id: 'new-moonlight', t: 'Moonlight Sonata 1st mov. 月光奏鳴曲第一樂章(貝多芬)', m: [-8, -3, 0, -8, -3, 0, -8, -3, 0], d: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], b: 90 }, // D:Ray新曲(g小調,9/8,la 為主音唱名,do=降B);最低音 -8 無切片,人聲答案自動換高八度
-  { id: 'new-mozart-40', t: 'Mozart Symphony No. 40 第40號交響曲(莫札特)', m: [0, 0, -1, 0, 0, -1, 0, 0, -1, 7], d: [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 1], b: 120 }, // D:Ray新曲(待補唱名) // 他的9號
+  { id: 'new-mozart-40', t: 'Mozart Symphony No. 40 第40號交響曲(莫札特)', m: [5, 4, 4, 5, 4, 4, 5, 4, 4, 12], d: [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 1], b: 120 }, // D:Ray新曲(待補唱名) // 他的9號
   { id: 'new-old-macdonald', t: 'Old MacDonald Had a Farm 王老先生有塊地', m: [12, 12, 12, 7, 9, 9, 7, 16, 16, 14, 14, 12], d: [1.5, 0.5, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1], b: 108 }, // D:Ray新曲 // 他的30號
   { id: 'swanee-river', t: 'Swanee River 故鄉的親人(福斯特)', m: [4, 2, 0, 4, 2, 0, 12, 9, 12], d: [2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 1], b: 108 }, // D:Ray新曲 // 他的34號;11-28 Ray 確認=Swanee River,C 大調首調
   { id: 'deck-the-halls', t: 'Deck the Halls 裝飾聖誕廳', m: [7, 5, 4, 2, 0, 2, 4, 0], d: [1.5, 0.5, 1, 1, 1, 1, 1, 1], b: 100 }, // E:建議保留版(未回檔) // everyinstrument(F 調轉 do)
@@ -311,7 +311,7 @@ function playItem(withChord) {
 const $ = id => document.getElementById(id);
 let keyIdx = 0;          // 0..11 into KEY_LABELS
 // 調性政策(Ray 11-29 17:18-17:19):有公認原調的歌固定原調(pc 數字=keyIdx);其餘只用 C Db D Eb E
-const ORIG_KEY = { 'zarathustra': 0, 'new-bach-prelude': 0, 'ode-to-joy': 2, 'blue-danube': 2, 'new-canon-in-d': 2, 'mountain-king': 2, 'silent-night': 2, 'joy-to-the-world': 2, 'swanee-river': 2, 'brahms-lullaby': 3, 'new-beethoven-5th': 3, 'new-moonlight': 10, 'minuet-in-g': 7, 'eine-kleine': 7, 'jingle-bells': 7, 'hark-the-herald': 5, 'o-sole-mio': 7, 'new-gran-vals': 9, 'bridal-chorus': 10, 'new-mozart-40': 10 };
+const ORIG_KEY = { 'zarathustra': 0, 'new-bach-prelude': 0, 'ode-to-joy': 2, 'blue-danube': 2, 'new-canon-in-d': 2, 'mountain-king': 2, 'silent-night': 2, 'joy-to-the-world': 2, 'swanee-river': 2, 'brahms-lullaby': 3, 'new-beethoven-5th': 3, 'new-moonlight': 10, 'minuet-in-g': 7, 'eine-kleine': 7, 'jingle-bells': 7, 'hark-the-herald': 5, 'o-sole-mio': 7, 'new-gran-vals': 9, 'bridal-chorus': 10, 'new-mozart-40': 5 };
 const ALLOWED_KEYS = [0, 1, 2, 3, 4];
 function keyForItem(i, prev) {
   const id = SONG_IDS[i];
