@@ -24,6 +24,7 @@
   .btn{font-family:inherit;font-size:15px;border-radius:10px;border:1.5px solid var(--line);background:#2b3f4a;color:var(--paper);padding:9px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .btn:disabled{opacity:.45;cursor:default}
   .btn.pri{background:var(--teal);border-color:var(--teal)}
+  #confirm{font-size:20px;font-weight:700;min-height:54px;width:100%;margin:6px 0 2px}
   .btn.tealt{background:var(--teal-bright);border-color:var(--teal-bright);color:#0d1f1d;font-weight:700}
   .btn.ch.sel{border-color:var(--teal-bright);background:#1e4f4a}
   .btn.bok{background:var(--green);border-color:var(--green);color:#0d1f1d}
@@ -123,6 +124,7 @@
     <div id="idarea" hidden>
       <div class="cap grp">聽到的是哪幾個音?依序點唱名</div>
       <div class="slots" id="slots"></div>
+      <div class="controls"><button type="button" class="btn pri" id="confirm" hidden>確認</button></div>
       <div class="choices">
         <button type="button" class="btn ch" data-s="do">do<span class="num">1</span></button>
         <button type="button" class="btn ch" data-s="re">re<span class="num">2</span></button>
@@ -424,12 +426,12 @@ function renderMel() {
   $('qtitle').textContent = level === 5 ? `第 ${itemIdx + 1} 題:${SONG_TITLES[itemIdx]}` : `第 ${itemIdx + 1} 題`;
   const fixedKey = ORIG_KEY[SONG_IDS[itemIdx]];
   $('qhint').textContent = (fixedKey !== undefined ? `原調 ${KEY_LABELS[fixedKey]} 調(此曲固定原調)。` : '') + (level >= 4
-    ? '按播放,聽前導和弦 I - V7 - I 和旋律;聽完依序點出你聽到的唱名,高低八度會用上、下加點標示作參考,同唱名不同八度都算對。可以不限次重聽。點已填的格子可以修改那一格。'
-    : '按播放,聽前導和弦 I - V7 - I 和旋律;聽完從七個唱名依序點出你聽到的音。可以不限次重聽。點已填的格子可以修改那一格。');
+    ? '按播放,聽前導和弦 I - V7 - I 和旋律;聽完依序點出你聽到的唱名,高低八度會用上、下加點標示作參考,同唱名不同八度都算對。可以不限次重聽。點已填的格子可以修改那一格。全部填完後,按「確認」才會判定,按之前還能改。'
+    : '按播放,聽前導和弦 I - V7 - I 和旋律;聽完從七個唱名依序點出你聽到的音。可以不限次重聽。點已填的格子可以修改那一格。全部填完後,按「確認」才會判定,按之前還能改。');
 }
 let editIdx = -1, locked = false, retryMode = false;
 function renderSlots(n) {
-  editIdx = -1; locked = false;
+  editIdx = -1; locked = false; $('confirm').hidden = true;
   $('slots').innerHTML = Array.from({ length: n }, () => '<span class="slot">·</span>').join('');
   [...$('slots').children].forEach((el, i) => { el.onclick = () => slotClick(i); });
 }
@@ -491,15 +493,22 @@ function handlePick(key, btn) {
     slots[editIdx].innerHTML = pickLabel(key);
     slots[editIdx].classList.remove('edit');
     editIdx = -1;
+    $('confirm').hidden = idPicks.length < ITEMS[itemIdx].length;
     return;
   }
-  if (idPicks.length >= ITEMS[itemIdx].length) return;
+  if (idPicks.length >= ITEMS[itemIdx].length) {   // 填滿尚未確認:再點唱名=取代最後一格
+    const last = idPicks.length - 1;
+    idPicks[last] = key; slots[last].innerHTML = pickLabel(key);
+    return;
+  }
   idPicks.push(key);
   slots[idPicks.length - 1].innerHTML = pickLabel(key);
   slots[idPicks.length - 1].classList.add('fill');
-  if (idPicks.length === ITEMS[itemIdx].length) judge();
+  $('confirm').hidden = idPicks.length < ITEMS[itemIdx].length;   // 填滿後出現「確認」,按下才判定
 }
 function judge() {
+  if (locked) return;
+  $('confirm').hidden = true;
   const slots = [...$('slots').children];
   locked = true; editIdx = -1; slots.forEach(el => el.classList.remove('edit'));
   const ok = idPicks.every((k, i) => pickMatch(k, i));
@@ -535,6 +544,7 @@ function judge() {
   if (!ok) { $('singans').hidden = false; $('retry').hidden = false; $('next').hidden = true; }
   replayDemo();
 }
+$('confirm').onclick = () => { if (!locked && idPicks.length === ITEMS[itemIdx].length) judge(); };
 $('retry').onclick = () => {
   const n = ITEMS[itemIdx].length;
   idPicks = [];
