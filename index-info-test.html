@@ -107,7 +107,7 @@
       <button type="button" class="btn ch" id="vom">男聲</button>
     </div>
     <div class="cap grp">指定一首曲子</div>
-    <div class="controls"><select id="songpick" aria-label="指定一首曲子" style="font-family:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:#2b3f4a;color:var(--paper)"></select></div>
+    <div class="controls"><select id="songpick" aria-label="指定一首曲子" style="font-family:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:#2b3f4a;color:var(--paper)"></select><div id="pickmsg" hidden style="margin-top:6px;font-size:14px;color:#9be3a8"></div></div>
     <div class="cap" id="pickhint">選一首,下一題就出那首;答完回到隨機。</div>
     <div class="cap grp" hidden>級別</div>
     <div class="controls" hidden>
@@ -787,7 +787,7 @@ function applyPick(idx) {
 (function () {
   const sp = $('songpick');
   sp.innerHTML = '<option value="">隨機(預設)</option>' + SONG_FRAGS.map((f, i) => `<option value="${f.id}">${String(i + 1).padStart(2, '0')} ${f.t}</option>`).join('');
-  sp.onchange = () => { pendingPick = sp.value; };
+  sp.onchange = () => { pendingPick = sp.value; if (pendingPick && level === 5) { applyPick(itemIdx); keyIdx = keyForItem(itemIdx, keyIdx); renderMel(); const pm = document.getElementById('pickmsg'); pm.textContent = '✅ 已換成這一題:' + SONG_TITLES[itemIdx]; pm.hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 })();
 function resetItems(resetKey) {
   itemIdx = 0;
